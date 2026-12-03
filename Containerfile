@@ -20,7 +20,7 @@ WORKDIR /usr/bin/srilm
 RUN wget https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     tar xvf srilm-1.7.3.tar.gz && \
     sed -i '1i SRILM = /usr/bin/srilm' Makefile && \
-    make MAKE_PIC=yes CC="gcc -std=gnu17" CXX="g++ -std=gnu++17" CXX14="g++ -std=c++1y -fPIC" CXX14FLAGS="-O3 -fPIC -Wno-unused-variable -Wno-unused-function" World && \
+    make MAKE_PIC=yes CC="gcc -std=gnu17" CXX="g++ -std=gnu++14 -O3 -fPIC -Wno-unused-variable -Wno-unused-function" World && \
     make cleanest
 
 #-- Install GitHub CLI
