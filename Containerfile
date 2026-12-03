@@ -20,7 +20,7 @@ WORKDIR /usr/bin/srilm
 RUN wget https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     tar xvf srilm-1.7.3.tar.gz && \
     sed -i '1i SRILM = /usr/bin/srilm' Makefile && \
-    make MAKE_PIC=yes CC="gcc -std=gnu17" World && \
+    make MAKE_PIC=yes CC="gcc -std=gnu11" World && \
     make cleanest
 
 #-- Install GitHub CLI
