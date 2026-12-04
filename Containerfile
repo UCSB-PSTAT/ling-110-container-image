@@ -22,9 +22,8 @@ COPY patch_srilm.py .
 RUN wget https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     tar xvf srilm-1.7.3.tar.gz && \
     sed -i '1i SRILM = /usr/bin/srilm' Makefile && \
-    sed -i 's/CFLAGS +=/CFLAGS += -std=gnu89 /' Makefile && \
     ./patch_srilm.py && \
-    make MAKE_PIC=yes World && \
+    make MAKE_PIC=yes CC="gcc -std=gnu17" CXX="g++ -std=c++1y -O3 -fPIC -Wno-unused-variable -Wno-unused-function" World && \
     make cleanest && \
     rm patch_srilm.py
 
