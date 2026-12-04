@@ -1,4 +1,4 @@
-/usr/bin/env python3
+#!/usr/bin/env python3
 
 p_me = 'lm/src/MEModel.cc'
 s_me = open(p_me).read()
