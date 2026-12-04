@@ -18,14 +18,18 @@ RUN apt update && \
 RUN mkdir /usr/bin/srilm
 WORKDIR /usr/bin/srilm
 
-COPY patch_srilm.py .
-RUN wget https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
+COPY me_patch.diff .
+RUN wget -q https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     tar xvf srilm-1.7.3.tar.gz && \
+    # Fix SRILM path in top-level Makefile
     sed -i '1i SRILM = /usr/bin/srilm' Makefile && \
-    ./patch_srilm.py && \
-    make MAKE_PIC=yes CC="gcc -std=gnu17" CXX="g++ -std=c++1y -O3 -fPIC -Wno-unused-variable -Wno-unused-function" World && \
-    make cleanest && \
-    rm patch_srilm.py
+    # Inject -std=gnu89 into all Makefiles to ensure C compatibility on GCC 14+
+    find . -name "Makefile*" -exec sed -i 's/CFLAGS +=/CFLAGS += -std=gnu89 /g' {} + && \
+    # Apply template instantiation fix. Use -p0 because the diff paths are relative to the root.
+    patch -p0 < me_patch.diff && \
+    rm me_patch.diff && \
+    make MAKE_PIC=yes World && \
+    make cleanest
 
 #-- Install GitHub CLI
 RUN (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
