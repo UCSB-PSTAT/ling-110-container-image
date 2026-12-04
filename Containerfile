@@ -17,21 +17,16 @@ RUN apt update && \
 #-- Install SRILM
 RUN mkdir /usr/bin/srilm
 WORKDIR /usr/bin/srilm
+
+COPY patch_srilm.py .
 RUN wget https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     tar xvf srilm-1.7.3.tar.gz && \
     sed -i '1i SRILM = /usr/bin/srilm' Makefile && \
-    # Patch Makefile to use C90 standard for C files to fix "too many arguments" errors in gcc 14+
     sed -i 's/CFLAGS +=/CFLAGS += -std=gnu89 /' Makefile && \
-    # Patch MEModel.cc to add explicit template instantiations for the estimate() / adapt() overloads
-    # required by newer GCC versions to avoid linker errors in ngram-count.
-    python3 - <<'PYEOF'
-p_me = 'lm/src/MEModel.cc'
-s_me = open(p_me).read()
-inst = "\n/* Explicit template instantiations for the estimate() / adapt() overloads\n * called from MEModel.h. Required for newer GCC (14+) on Ubuntu 26.04 (resolute)\n */\ntemplate Boolean MEModel::_estimate<double>(NgramCounts<double> &stats, double alpha, double sigma2);\ntemplate Boolean MEModel::_estimate<unsigned long>(NgramCounts<unsigned long> &stats, double alpha, double sigma2);\ntemplate Boolean MEModel::_adapt<double>(NgramCounts<double> &stats, double alpha, double sigma2);\ntemplate Boolean MEModel::_adapt<unsigned long>(NgramCounts<unsigned long> &stats, double alpha, double sigma2);\n"
-open(p_me, 'w').write(s_me + inst)
-PYEOF
+    ./patch_srilm.py && \
     && make MAKE_PIC=yes World && \
-    make cleanest
+    make cleanest && \
+    rm patch_srilm.py
 
 #-- Install GitHub CLI
 RUN (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
