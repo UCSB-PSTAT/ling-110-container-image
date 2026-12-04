@@ -24,7 +24,7 @@ RUN wget https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     sed -i '1i SRILM = /usr/bin/srilm' Makefile && \
     sed -i 's/CFLAGS +=/CFLAGS += -std=gnu89 /' Makefile && \
     ./patch_srilm.py && \
-    && make MAKE_PIC=yes World && \
+    make MAKE_PIC=yes World && \
     make cleanest && \
     rm patch_srilm.py
 
