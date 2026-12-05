@@ -1,0 +1,13 @@
+--- lm/src/MEModel.cc
++++ lm/src/MEModel.cc
+@@ -660,0 +661,7 @@
++
++/* Explicit template instantiations for the estimate() / adapt() overloads
++ * called from MEModel.h. Required by newer GCC (14+) on Ubuntu 26.04
++ * (resolute) where implicit instantiation of member templates defined in a
++ * separate translation unit is no longer reliably emitted. */
++template Boolean MEModel::_estimate<double>(NgramCounts<double> &stats, double alpha, double sigma2);
++template Boolean MEModel::_estimate<unsigned long>(NgramCounts<unsigned long> &stats, double alpha, double sigma2);
++template Boolean MEModel::_adapt<double>(NgramCounts<double> &stats, double alpha, double sigma2);
++template Boolean MEModel::_adapt<unsigned long>(NgramCounts<unsigned long> &stats, double alpha, double sigma2);
+
