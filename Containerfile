@@ -42,9 +42,12 @@ RUN (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
 	&& sudo apt update \
 	&& sudo apt install gh -y
 
+RUN mamba install -y gensim &&\
+    mamba clean -afy &&\
+    /usr/local/bin/fix-permissions "${CONDA_DIR}" || true
+
 #-- Install additional packages
-RUN pip install gensim \
-    scikit-learn \
+RUN pip install scikit-learn \
     pytest \
     PTable \
     nltk \
