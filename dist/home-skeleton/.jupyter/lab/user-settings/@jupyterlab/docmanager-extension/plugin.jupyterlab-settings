@@ -1,6 +1,7 @@
 {
-    defaultViewers: {
-        markdown: "Markdown Preview",
-        json: "Editor"
-    }
+    "defaultViewers": {
+        "markdown": "Markdown Preview",
+        "json": "Editor"
+    },
+    "autosaveInterval": 30
 }
