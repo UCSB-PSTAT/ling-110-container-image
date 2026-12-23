@@ -1,0 +1,13 @@
+{
+  "disabledExtensions": {
+    "@jupyterlab/git": true,
+    "@jupyter-ai/core": true,
+    "@jupyterlab/extensionmanager-extension": true,
+    "nbdime-jupyterlab": true
+  },
+  "lockedExtensions": {
+    "@jupyterlab/git": true,
+    "@jupyter-ai/core": true,
+    "@jupyterlab/extensionmanager-extension": true
+  }
+}

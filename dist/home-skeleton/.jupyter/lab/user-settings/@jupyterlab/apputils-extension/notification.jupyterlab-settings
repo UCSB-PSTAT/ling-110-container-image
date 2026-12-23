@@ -1,4 +1,5 @@
 {
-    "fetchNews": false,
-    "doNotDisturbMode": true
+    "checkForUpdates": false,
+    "doNotDisturbMode": true,
+    "fetchNews": "false"
 }

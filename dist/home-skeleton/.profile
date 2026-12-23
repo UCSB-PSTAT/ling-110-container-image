@@ -1,2 +1,12 @@
-printf "Welcome to the course, $JUPYTERHUB_USER!\n"
-printf 'Please run \033[1mling110\033[0m in terminal to check your assignment status\n'
+alias get_assignment='bash ~/.util/get_assignment.sh'
+alias submit_assignment='bash ~/.util/submit_assignment.sh'
+alias update_sections='bash ~/.util/update_sections.sh'
+alias get_placement='bash ~/.util/get_placement.sh'
+alias test_placement='bash ~/.util/test_placement.sh'
+alias submit_placement='bash ~/.util/submit_placement.sh'
+alias link_github='source ~/.util/link_github.sh'
+
+export classname=$(cat $HOME/.classname)
+if [ -s "$HOME/.gitname" ]; then
+    export gitname=$(cat $HOME/.gitname)
+fi

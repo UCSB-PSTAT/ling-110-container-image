@@ -11,6 +11,7 @@ RUN apt update && \
         tcsh \
         gawk \
         tar \
+        jq \
         make && \
     apt-get clean
 
@@ -29,9 +30,11 @@ RUN wget -q https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     patch -p0 < me_patch.diff && \
     rm me_patch.diff && \
     make MAKE_PIC=yes World && \
-    make cleanest
+    make cleanest && \
+    #free 60 MB
+    rm -rf /usr/bin/srilm/srilm-1.7.3.tar.gz
 
-#-- Install GitHub CLI
+#-- Install GitHub CLI and classroom50 extension
 RUN (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
 	&& sudo mkdir -p -m 755 /etc/apt/keyrings \
 	&& out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
@@ -40,7 +43,8 @@ RUN (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
 	&& sudo mkdir -p -m 755 /etc/apt/sources.list.d \
 	&& echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
 	&& sudo apt update \
-	&& sudo apt install gh -y
+	&& sudo apt install gh -y \
+	&& gh extension install foundation50/gh-student
 
 RUN mamba install -y gensim &&\
     mamba clean -afy &&\
@@ -54,15 +58,23 @@ RUN pip install scikit-learn \
     arpa \
     morfessor \
     rich \
-    click
+    click \
+    nbstripout
 
 #-- copy the course setup files
 COPY dist/ /opt/ling110/
 RUN chmod +x /opt/ling110/bin/*
 RUN ln -s /opt/ling110/bin/ling110 /usr/local/bin/ling110
+RUN bash /opt/ling110/bin/bootstrap_env.sh
 
 # Set environment variables for SRILM
 ENV LC_NUMERIC=C \
     PATH=$PATH:/usr/bin/srilm/bin:/usr/bin/srilm/bin/i686-m64
 
 WORKDIR /home/jovyan
+
+#systems housekeeping
+RUN chown -R $NB_USER:users /home/jovyan/
+
+
+USER $NB_USER
