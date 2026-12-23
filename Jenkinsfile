@@ -48,6 +48,8 @@ pipeline {
                         sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME python -c "import rich"'
                         sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME python -c "import sklearn; sklearn.show_versions()"'
                         sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME python -c "import nbstripout"'
+                        sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME ngram -version'
+                        sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME bash -lc "command -v ngram ngram-count && ling110 --help >/dev/null 2>&1 || test -x /opt/ling110/bin/ling110"'
                         sh 'podman run -d --name=$IMAGE_NAME --rm --pull=never -p 8888:8888 localhost/$IMAGE_NAME start-notebook.sh --NotebookApp.token="jenkinstest"'
                         sh 'sleep 10 && curl -v http://localhost:8888/lab?token=jenkinstest 2>&1 | grep -P "HTTP\\S+\\s200\\s+[\\w\\s]+\\s*$"'
                         sh 'curl -v http://localhost:8888/tree?token=jenkinstest 2>&1 | grep -P "HTTP\\S+\\s200\\s+[\\w\\s]+\\s*$"'

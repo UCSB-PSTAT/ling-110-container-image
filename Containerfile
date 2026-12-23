@@ -30,7 +30,9 @@ RUN wget -q https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     patch -p0 < me_patch.diff && \
     rm me_patch.diff && \
     make MAKE_PIC=yes World && \
-    make cleanest
+    make cleanest && \
+    #free 60 MB
+    rm -rf /usr/bin/srilm/srilm-1.7.3.tar.gz
 
 #-- Install GitHub CLI and classroom50 extension
 RUN (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
@@ -70,3 +72,9 @@ ENV LC_NUMERIC=C \
     PATH=$PATH:/usr/bin/srilm/bin:/usr/bin/srilm/bin/i686-m64
 
 WORKDIR /home/jovyan
+
+#systems housekeeping
+RUN chown -R $NB_USER:users /home/jovyan/
+
+
+USER $NB_USER
