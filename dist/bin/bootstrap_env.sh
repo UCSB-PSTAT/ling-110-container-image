@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Run once on initial setup only
-if [ -f /home/jovyan/.SETUP-COMPLETE ]; then
+if ! [ -f /home/jovyan/.SETUP-COMPLETE ]; then
 
     # Copy home skeleton
     cp -r /opt/ling110/home-skeleton/. /home/jovyan
