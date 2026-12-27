@@ -34,7 +34,7 @@ RUN wget -q https://sjtodd.github.io/ling110/srilm-1.7.3.tar.gz && \
     #free 60 MB
     rm -rf /usr/bin/srilm/srilm-1.7.3.tar.gz
 
-#-- Install GitHub CLI and classroom50 extension
+#-- Install GitHub CLI
 RUN (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
 	&& sudo mkdir -p -m 755 /etc/apt/keyrings \
 	&& out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
@@ -43,8 +43,7 @@ RUN (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
 	&& sudo mkdir -p -m 755 /etc/apt/sources.list.d \
 	&& echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
 	&& sudo apt update \
-	&& sudo apt install gh -y \
-	&& gh extension install foundation50/gh-student
+	&& sudo apt install gh -y
 
 RUN mamba install -y gensim &&\
     mamba clean -afy &&\
@@ -78,3 +77,6 @@ RUN chown -R $NB_USER:users /home/jovyan/
 
 
 USER $NB_USER
+
+# install gh-student extension in user space
+RUN gh extension install foundation50/gh-student
