@@ -37,7 +37,7 @@ fi
 # Proceed with authorization
 if [ "$make_auth" == true ] ; then
     # Log in with GitHub CLI
-    gh auth login -s workflow,admin:org --expiring --clipboard=false 1>/dev/null
+    gh auth login -s workflow,admin:org --clipboard=false 1>/dev/null
     exitcode=$?
     # Do not proceed if authorization was not successful
     if [ $exitcode == 1 ]; then
