@@ -66,6 +66,29 @@ if [ "$make_auth" == true ] ; then
     git config --global user.name "$(gh api user --jq '.name // .login')"
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     
+    # Install gh student extension
+    if ! gh student --version; then
+        echo ""
+        echo ""
+        echo "Installing classroom50 GitHub tool..."
+        gh extension install foundation50/gh-student > /dev/null 2>&1
+        exitcode=$?
+        
+        if [ $exitcode == 0 ]; then
+            echo "Successfully installed classroom50 GitHub tool!"
+        else
+            # Restore assignment and section folders if previously signed in
+            if ! [ -z $gitname ]; then
+                mv $HOME/assignments_$gitname $HOME/assignments 2>/dev/null
+                mv $HOME/sections_$gitname $HOME/sections 2>/dev/null
+            fi
+            echo "Error installing classroom50 GitHub tool!"
+            echo "Please contact the instructor"
+            echo ""
+            return 1
+        fi
+    fi
+    
     # Check for existing assignments and sections folders to restore
     if [ -d $HOME/assignments_$gitname ]; then
         mv $HOME/assignments_$gitname $HOME/assignments 2>/dev/null
@@ -85,6 +108,11 @@ if [ "$make_auth" == true ] ; then
         else
             rm -rf sections
             rm -rf assignments
+            # Restore assignment and section folders if previously signed in
+            if ! [ -z $gitname ]; then
+                mv $HOME/assignments_$gitname $HOME/assignments 2>/dev/null
+                mv $HOME/sections_$gitname $HOME/sections 2>/dev/null
+            fi
             echo "Error subscribing to folders!"
             echo "Please check that your GitHub account is signed up for the course on classroom50"
             echo ""

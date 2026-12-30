@@ -77,6 +77,3 @@ RUN chown -R $NB_USER:users /home/jovyan/
 
 
 USER $NB_USER
-
-# install gh-student extension in user space
-RUN gh extension install foundation50/gh-student
