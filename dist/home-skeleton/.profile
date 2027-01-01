@@ -6,7 +6,9 @@ alias test_placement='bash ~/.util/test_placement.sh'
 alias submit_placement='bash ~/.util/submit_placement.sh'
 alias link_github='source ~/.util/link_github.sh'
 
-export classname=$(cat $HOME/.classname)
-if [ -s "$HOME/.gitname" ]; then
+if [ -f "$HOME/.classname" ] && [ -s "$HOME/.classname" ]; then
+    export classname=$(cat $HOME/.classname)
+fi
+if [ -f "$HOME/.gitname" ] && [ -s "$HOME/.gitname" ]; then
     export gitname=$(cat $HOME/.gitname)
 fi

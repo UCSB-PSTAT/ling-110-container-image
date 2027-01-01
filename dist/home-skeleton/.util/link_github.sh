@@ -59,6 +59,28 @@ if [ "$make_auth" == true ] ; then
     gh api user --jq .login > $HOME/.gitname
     export gitname=$(cat .gitname)
     
+    # Store class name
+    gh api user/teams --paginate --jq '.[] | select(.organization.login == "ucsb-ling110") | .slug' | grep -oP "(?<=classroom50-)ling-110-.{3}(?=-.+)" > $HOME/.classname
+    # If class name is empty, throw a verification error
+    if ! [ -s "$HOME/.classname" ]; then
+        echo ""
+        echo ""
+        echo "There was an error connecting to classroom50 through GitHub"
+        echo "Please ensure that you have received and accepted the invitation to classroom50 via e-mail, and that you are using the same GitHub account here that you used to accept the invitation"
+        echo "You can check by visiting https://classroom50.org/ucsb-ling110 and logging in; if you can't access the LING 110 classroom at this link, you haven't accepted the invitation"
+        echo ""
+        echo "If you need the invitation to sent again, or if the error persists, contact the instructor"
+        echo ""
+        # Restore assignment and section folders if previously signed in
+        if ! [ -z $gitname ]; then
+            mv $HOME/assignments_$gitname $HOME/assignments 2>/dev/null
+            mv $HOME/sections_$gitname $HOME/sections 2>/dev/null
+        fi
+        gh auth logout > /dev/null 2>&1
+        return 1
+    fi
+    export classname=$(cat .classname)
+    
     # Add credential helpers for regular git usage
     gh auth setup-git
     
@@ -67,7 +89,7 @@ if [ "$make_auth" == true ] ; then
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
     
     # Install gh student extension
-    if ! gh student --version; then
+    if ! gh student --version > /dev/null 2>&1; then
         echo ""
         echo ""
         echo "Installing classroom50 GitHub tool..."
@@ -85,6 +107,7 @@ if [ "$make_auth" == true ] ; then
             echo "Error installing classroom50 GitHub tool!"
             echo "Please contact the instructor"
             echo ""
+            gh auth logout > /dev/null 2>&1
             return 1
         fi
     fi
@@ -118,6 +141,7 @@ if [ "$make_auth" == true ] ; then
             echo ""
             echo "Contact the instructor to get help"
             echo ""
+            gh auth logout > /dev/null 2>&1
             return 1
         fi
     fi
