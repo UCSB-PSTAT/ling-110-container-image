@@ -37,7 +37,7 @@ fi
 # Proceed with authorization
 if [ "$make_auth" == true ] ; then
     # Log in with GitHub CLI
-    gh auth login -s workflow,admin:org --expiring --clipboard=false 1>/dev/null
+    gh auth login -s workflow,admin:org --clipboard=false 1>/dev/null
     exitcode=$?
     # Do not proceed if authorization was not successful
     if [ $exitcode == 1 ]; then
@@ -59,12 +59,58 @@ if [ "$make_auth" == true ] ; then
     gh api user --jq .login > $HOME/.gitname
     export gitname=$(cat .gitname)
     
+    # Store class name
+    gh api user/teams --paginate --jq '.[] | select(.organization.login == "ucsb-ling110") | .slug' | grep -oP "(?<=classroom50-)ling-110-.{3}(?=-.+)" > $HOME/.classname
+    # If class name is empty, throw a verification error
+    if ! [ -s "$HOME/.classname" ]; then
+        echo ""
+        echo ""
+        echo "There was an error connecting to classroom50 through GitHub"
+        echo "Please ensure that you have received and accepted the invitation to classroom50 via e-mail, and that you are using the same GitHub account here that you used to accept the invitation"
+        echo "You can check by visiting https://classroom50.org/ucsb-ling110 and logging in; if you can't access the LING 110 classroom at this link, you haven't accepted the invitation"
+        echo ""
+        echo "If you need the invitation to sent again, or if the error persists, contact the instructor"
+        echo ""
+        # Restore assignment and section folders if previously signed in
+        if ! [ -z $gitname ]; then
+            mv $HOME/assignments_$gitname $HOME/assignments 2>/dev/null
+            mv $HOME/sections_$gitname $HOME/sections 2>/dev/null
+        fi
+        gh auth logout > /dev/null 2>&1
+        return 1
+    fi
+    export classname=$(cat .classname)
+    
     # Add credential helpers for regular git usage
     gh auth setup-git
     
     # Store git config for committing
     git config --global user.name "$(gh api user --jq '.name // .login')"
     git config --global user.email "$(gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"')"
+    
+    # Install gh student extension
+    if ! gh student --version > /dev/null 2>&1; then
+        echo ""
+        echo ""
+        echo "Installing classroom50 GitHub tool..."
+        gh extension install foundation50/gh-student > /dev/null 2>&1
+        exitcode=$?
+        
+        if [ $exitcode == 0 ]; then
+            echo "Successfully installed classroom50 GitHub tool!"
+        else
+            # Restore assignment and section folders if previously signed in
+            if ! [ -z $gitname ]; then
+                mv $HOME/assignments_$gitname $HOME/assignments 2>/dev/null
+                mv $HOME/sections_$gitname $HOME/sections 2>/dev/null
+            fi
+            echo "Error installing classroom50 GitHub tool!"
+            echo "Please contact the instructor"
+            echo ""
+            gh auth logout > /dev/null 2>&1
+            return 1
+        fi
+    fi
     
     # Check for existing assignments and sections folders to restore
     if [ -d $HOME/assignments_$gitname ]; then
@@ -85,11 +131,17 @@ if [ "$make_auth" == true ] ; then
         else
             rm -rf sections
             rm -rf assignments
+            # Restore assignment and section folders if previously signed in
+            if ! [ -z $gitname ]; then
+                mv $HOME/assignments_$gitname $HOME/assignments 2>/dev/null
+                mv $HOME/sections_$gitname $HOME/sections 2>/dev/null
+            fi
             echo "Error subscribing to folders!"
             echo "Please check that your GitHub account is signed up for the course on classroom50"
             echo ""
             echo "Contact the instructor to get help"
             echo ""
+            gh auth logout > /dev/null 2>&1
             return 1
         fi
     fi

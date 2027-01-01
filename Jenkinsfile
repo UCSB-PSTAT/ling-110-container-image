@@ -33,7 +33,6 @@ pipeline {
                     steps {
                         sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME which ling110'
                         sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME which jq'
-                        sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME gh student --version'
                         sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME python -c "import arpa"'
                         sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME python -c "import click"'
                         sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME python -c "import gensim"'
